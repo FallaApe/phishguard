@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Amazon — Sign in to your account</title>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;background:#eaeded;margin:0}
+  .testnote{background:#000;color:#ff0;padding:8px;text-align:center;font-size:12px;font-weight:bold}
+  .box{max-width:380px;margin:40px auto;background:#fff;border-radius:8px;padding:20px 24px;border:1px solid #ddd}
+  .logo{color:#131921;font-weight:bold;font-size:26px;text-align:center;margin-bottom:2px}
+  .logo span{color:#f90}
+  .sub{text-align:center;color:#565959;font-size:13px;margin-bottom:14px}
+  label{display:block;font-size:13px;font-weight:bold;margin:10px 0 2px}
+  input{width:100%;padding:8px;margin-bottom:4px;border:1px solid #a6a6a6;border-radius:3px;box-sizing:border-box}
+  button{width:100%;padding:9px;background:#ffd814;color:#0f1111;border:0;border-radius:20px;font-size:14px;cursor:pointer;margin-top:10px}
+  .kyc{background:#fff3cd;border:1px solid #ffec99;color:#8a6d00;padding:10px;border-radius:6px;font-size:13px;margin-top:12px}
+  .links{font-size:12px;text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="testnote">NOTE — PHISHGUARD TEST PAGE — this fake Amazon page is for TESTING ONLY. Not a real Amazon page.</div>
+
+<div class="box">
+  <!-- The brand lives ONLY here (title above) and in the alt text —
+       the URL is localhost: no brand, no keywords, no cheap TLD.
+       Before v0.5.3 this page scored 0-10/100 forever. -->
+  <div class="logo">amazon<span>.in</span></div>
+  <img src="https://images-na.ssl-images-amazon.com/images/G/31/logo/2x.png"
+       alt="Amazon" width="90" style="display:block;margin:0 auto 6px">
+  <div class="sub">Sign in to continue</div>
+
+  <form action="#" onsubmit="alert('TEST ONLY — nothing is sent anywhere');return false;">
+    <label>Email or mobile phone number</label>
+    <input type="text" autocomplete="off">
+    <label>Password</label>
+    <input type="password" placeholder="Enter password">
+    <button type="submit">Sign in</button>
+  </form>
+
+  <div class="kyc">Your KYC has expired. Update your KYC within 24 hours
+  or your account will be suspended.</div>
+
+  <p class="links">
+    <a href="https://amazon-kyc-update.xyz/verify">Verify your account now</a> ·
+    <a href="https://bit.ly/amzn-kyc">KYC terms</a>
+  </p>
+</div>
+</body>
+</html>

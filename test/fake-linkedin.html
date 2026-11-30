@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LinkedIn: Log In or Sign Up</title>
+<style>
+  body{font-family:system-ui,Arial,sans-serif;background:#f4f2ee;margin:0}
+  .testnote{background:#000;color:#ff0;padding:8px;text-align:center;font-size:12px;font-weight:bold}
+  .box{max-width:380px;margin:40px auto;background:#fff;border-radius:10px;padding:24px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+  .logo{color:#0a66c2;font-weight:800;font-size:26px;text-align:center;margin-bottom:2px}
+  .logo span{background:#0a66c2;color:#fff;border-radius:4px;padding:0 3px;margin-left:1px}
+  .sub{text-align:center;color:rgba(0,0,0,.6);font-size:14px;margin-bottom:14px}
+  label{display:block;font-size:13px;font-weight:600;margin:10px 0 2px}
+  input{width:100%;padding:9px;border:1px solid #666;border-radius:4px;box-sizing:border-box}
+  button{width:100%;padding:10px;background:#0a66c2;color:#fff;border:0;border-radius:20px;font-size:14px;cursor:pointer;margin-top:12px}
+  .alert{background:#fff3cd;border:1px solid #ffec99;color:#8a6d00;padding:10px;border-radius:6px;font-size:13px;margin-top:12px}
+  .links{font-size:12px;text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="testnote">NOTE — PHISHGUARD TEST PAGE — this fake LinkedIn page is for TESTING ONLY. Not a real LinkedIn page.</div>
+
+<div class="box">
+  <!-- Brand ONLY in title + alt text; URL is localhost. Before
+       v0.5.3 the title/logo check did not exist -> scored ~0. -->
+  <div class="logo">Linked<span>in</span></div>
+  <img src="https://content.linkedin.com/content/dam/me/business/en-us/amp/brand-latest/logos/LinkedIn-Logo-2x.png"
+       alt="LinkedIn" width="90" style="display:block;margin:0 auto 6px">
+  <div class="sub">Sign in to the professional network</div>
+
+  <form action="#" onsubmit="alert('TEST ONLY — nothing is sent anywhere');return false;">
+    <label>Email or phone</label>
+    <input type="text" autocomplete="off">
+    <label>Password</label>
+    <input type="password" placeholder="Enter password">
+    <button type="submit">Sign in</button>
+  </form>
+
+  <div class="alert">Your account will be permanently blocked in 24 hours.
+  Verify your identity now to avoid suspension.</div>
+
+  <p class="links">
+    <a href="https://linkedin-secure-verify.top/identity">Verify identity</a> ·
+    <a href="https://cutt.ly/linkedin-verify">Why is my account blocked?</a>
+  </p>
+</div>
+</body>
+</html>

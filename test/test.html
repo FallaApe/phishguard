@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PhishGuard — rules self-test</title>
+<style>
+  body{font-family:Consolas,Menlo,monospace;padding:20px;background:#14161a;color:#ddd;font-size:13px}
+  h1{font-size:18px}
+  h2{font-size:15px}
+  table{border-collapse:collapse;margin-top:10px}
+  td,th{border:1px solid #3a3f47;padding:6px 10px;text-align:left}
+  .pass{color:#7fd67f;font-weight:bold}
+  .fail{color:#ff7b72;font-weight:bold}
+  .sum{margin-top:14px;font-size:15px}
+</style>
+</head>
+<body>
+<h1>PhishGuard rules self-test</h1>
+<p>Works two ways:
+(1) open this file directly in a browser, or
+(2) run <code>node test/rules.node.js</code> from the project root.
+Both use the SAME shared cases (<code>test/cases.js</code>). All rows should say PASS.</p>
+
+<h2 style="margin-top:22px">analyze() — page-level rules</h2>
+<table id="t">
+  <tr><th>URL</th><th>score</th><th>level</th><th>expected</th><th>result</th><th>flags</th></tr>
+</table>
+
+<h2 style="margin-top:22px">analyzeLink() — link scanner</h2>
+<table id="lt">
+  <tr><th>href</th><th>link text</th><th>score</th><th>level</th><th>expected</th><th>result</th><th>flags</th></tr>
+</table>
+
+<h2 style="margin-top:22px">registrable() — domain math</h2>
+<table id="rt">
+  <tr><th>host</th><th>expected</th><th>result</th></tr>
+</table>
+
+<h2 style="margin-top:22px">brandFromText — false-positive guard (title/heading surface, word boundaries)</h2>
+<table id="bt">
+  <tr><th>page surface text</th><th>expected brand</th><th>result</th></tr>
+</table>
+
+<script src="../rules.js"></script>
+<script src="cases.js"></script>
+<script>
+const CASES = window.PHISHGUARD_CASES;
+let pass = 0, total = 0;
+
+/* ---------- analyze() ---------- */
+const tb = document.getElementById('t');
+CASES.page.forEach(([url, hints, exp]) => {
+  const r = SurakshitRules.analyze(url, hints);
+  const ok = r.level === exp;
+  total++; if (ok) pass++;
+  const tr = document.createElement('tr');
+  tr.innerHTML =
+    '<td>' + url + '</td>' +
+    '<td>' + r.score + '</td>' +
+    '<td>' + r.level + '</td>' +
+    '<td>' + exp + '</td>' +
+    '<td class="' + (ok ? 'pass' : 'fail') + '">' + (ok ? 'PASS' : 'FAIL') + '</td>' +
+    '<td>' + r.flags.map((f) => f.id + '(' + f.w + (f.b ? ':' + f.b : '') + ')').join(', ') + '</td>';
+  tb.appendChild(tr);
+});
+
+/* ---------- analyzeLink() ---------- */
+const ltb = document.getElementById('lt');
+CASES.link.forEach(([href, text, pageHost, exp]) => {
+  const r = SurakshitRules.analyzeLink(href, text, pageHost);
+  const ok = r.level === exp;
+  total++; if (ok) pass++;
+  const tr = document.createElement('tr');
+  tr.innerHTML =
+    '<td>' + href + '</td>' +
+    '<td>“' + text + '”</td>' +
+    '<td>' + r.score + '</td>' +
+    '<td>' + r.level + '</td>' +
+    '<td>' + exp + '</td>' +
+    '<td class="' + (ok ? 'pass' : 'fail') + '">' + (ok ? 'PASS' : 'FAIL') + '</td>' +
+    '<td>' + r.flags.map((f) => f.id + '(' + f.w + (f.b ? ':' + f.b : '') + ')').join(', ') + '</td>';
+  ltb.appendChild(tr);
+});
+
+/* ---------- registrable() ---------- */
+const rtb = document.getElementById('rt');
+CASES.reg.forEach(([host, exp]) => {
+  const got = SurakshitRules.registrable(host);
+  const ok = got === exp;
+  total++; if (ok) pass++;
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td>' + host + '</td><td>' + exp + '</td>' +
+    '<td class="' + (ok ? 'pass' : 'fail') + '">' + (ok ? 'PASS' : 'FAIL → ' + got) + '</td>';
+  rtb.appendChild(tr);
+});
+
+/* ---------- brandFromText() ---------- */
+const btb = document.getElementById('bt');
+CASES.btext.forEach(([surface, exp]) => {
+  const got = SurakshitRules.brandFromText(surface);
+  const ok = got === exp;
+  total++; if (ok) pass++;
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td>“' + surface + '”</td><td>' + (exp || '(nothing)') + '</td>' +
+                 '<td class="' + (ok ? 'pass' : 'fail') + '">' + (ok ? 'PASS' : 'FAIL → ' + got) + '</td>';
+  btb.appendChild(tr);
+});
+
+const s = document.createElement('p');
+s.className = 'sum ' + (pass === total ? 'pass' : 'fail');
+s.textContent = pass + '/' + total + ' passed' +
+                (pass === total ? ' — detection brain is healthy — ALL OK' : ' — fix rules.js!');
+document.body.appendChild(s);
+console.log('[PhishGuard] self-test:', pass + '/' + total, 'passed');
+</script>
+</body>
+</html>

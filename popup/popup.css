@@ -1,0 +1,326 @@
+/* ============================================================
+ * PhishGuard — popup.css · UI  (v0.5.1, grey monochrome glass)
+ * Real glassmorphism: vivid colour orbs sit BEHIND frosted white
+ * panels, so backdrop-filter has something to blur — the panels
+ * read as translucent glass, not as a dark skin. Layout changed
+ * too: split hero (gauge left, verdict right), ink primary
+ * button, two-up secondary actions. No tricolour, no emoji —
+ * the only chroma is the functional level colour (--c) that
+ * popup.js sets per verdict. Element IDs and the --c live-colour
+ * contract are unchanged — popup.js keeps working.
+ * ============================================================ */
+
+:root {
+  --c: #64748b;              /* live verdict colour — popup.js sets it */
+  --ink: #1b2440;
+  --mut: #5d6a85;
+  --line: rgba(27, 36, 64, .10);
+  --glass: linear-gradient(155deg, rgba(255, 255, 255, .68), rgba(255, 255, 255, .42));
+  --glass-brd: rgba(255, 255, 255, .88);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  width: 380px;
+  margin: 0;
+  padding: 0;
+}
+
+/* base tone on <html> too, so no white band ever shows below body */
+html { background: linear-gradient(168deg, #f4f5f8 0%, #e8eaef 60%, #eef0f3 100%); }
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto,
+               'Noto Sans', 'Noto Sans Devanagari', 'Nirmala UI', sans-serif;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+  /* the orbs are what make the glass read as glass */
+  background:
+    radial-gradient(340px 300px at 92% -8%,  rgba(148, 163, 184, .48), transparent 66%),
+    radial-gradient(400px 340px at -16% 30%, rgba(203, 213, 225, .55), transparent 66%),
+    radial-gradient(460px 400px at 52% 116%, rgba(100, 116, 139, .34), transparent 68%),
+    linear-gradient(168deg, #f4f5f8 0%, #e8eaef 52%, #eef0f3 100%);
+}
+
+/* ---------- header ---------- */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 10px;
+}
+
+.brand { display: flex; gap: 10px; align-items: center; }
+
+/* frosted tile around the shield */
+.logo {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  padding: 7px;
+  border-radius: 12px;
+  background: var(--glass);
+  border: 1px solid var(--glass-brd);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 4px 12px rgba(38, 48, 90, .12), inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+
+h1 { font-size: 17px; margin: 0; letter-spacing: .2px; font-weight: 800; }
+.tag { margin: 0; font-size: 10.5px; color: var(--mut); }
+
+#lang {
+  border: 1px solid var(--glass-brd);
+  background: rgba(255, 255, 255, .55);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  box-shadow: 0 2px 8px rgba(38, 48, 90, .08);
+}
+#lang:hover { background: rgba(255, 255, 255, .82); }
+
+/* ---------- layout ---------- */
+#out { padding: 0 14px 14px; }
+
+#demoChip {
+  display: none;
+  font-size: 11px;
+  background: rgba(251, 191, 36, .16);
+  border: 1px dashed rgba(180, 83, 9, .45);
+  color: #92400e;
+  padding: 6px 10px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+/* the glass panel recipe — same on every card */
+.card {
+  position: relative;
+  background: var(--glass);
+  border: 1px solid var(--glass-brd);
+  border-radius: 18px;
+  padding: 14px;
+  margin-bottom: 10px;
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: 0 12px 32px rgba(38, 48, 90, .13), inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+
+/* ---------- hero: gauge left, verdict right ---------- */
+.hero-split { display: flex; gap: 14px; align-items: center; }
+
+.gauge-side { flex: 0 0 136px; }
+
+.gauge-wrap {
+  position: relative;
+  z-index: 0;               /* keeps the aura inside this stacking context */
+  width: 136px;
+  margin: 0 auto;
+}
+.gauge { width: 100%; display: block; }
+
+/* soft verdict-coloured aura behind the arc — glass needs depth */
+.gauge-wrap::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -16px -12px -8px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side,
+              color-mix(in srgb, var(--c) 20%, transparent), transparent 74%);
+}
+
+.track {
+  fill: none;
+  stroke: rgba(27, 36, 64, .10);
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+.fill {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset .7s ease, stroke .3s;
+  filter: drop-shadow(0 3px 6px color-mix(in srgb, var(--c) 38%, transparent));
+}
+
+.score-wrap { position: absolute; left: 0; right: 0; bottom: -2px; text-align: center; }
+#score {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--c);
+  line-height: 1;
+  transition: color .3s;
+}
+.of { font-size: 11px; color: var(--mut); margin-left: 1px; }
+
+.info-side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--c);
+  background: rgba(255, 255, 255, .55);                                   /* fallback */
+  border: 1px solid rgba(27, 36, 64, .18);                                /* fallback */
+  background: color-mix(in srgb, var(--c) 13%, rgba(255, 255, 255, .55));
+  border-color: color-mix(in srgb, var(--c) 42%, transparent);
+  transition: background .3s, border-color .3s, color .3s;
+}
+
+.site { margin: 0; word-break: break-all; }
+.site b { display: block; font-size: 13px; letter-spacing: .1px; }
+.site span { display: block; font-size: 10.5px; color: var(--mut); margin-top: 2px; }
+.age { margin: 0; font-size: 11px; color: var(--mut); }
+
+/* "N risky links on this page" chip — quiet tinted glass with a
+ * 3px accent edge in the WORST link's level colour */
+.links-chip {
+  --lc: #b45309;
+  display: block;
+  margin: 12px 0 0;
+  padding: 8px 11px;
+  border-radius: 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  word-break: break-all;
+  color: var(--lc);
+  background: rgba(255, 255, 255, .55);                                   /* fallback */
+  border: 1px solid rgba(180, 83, 9, .30);                                /* fallback */
+  border-left: 3px solid var(--lc);
+  background: color-mix(in srgb, var(--lc) 10%, rgba(255, 255, 255, .55));
+  border-color: color-mix(in srgb, var(--lc) 28%, transparent);
+}
+.links-chip[hidden] { display: none; }
+.links-chip.caution { --lc: #b45309; }
+.links-chip.suspicious { --lc: #c2410c; }
+.links-chip.danger { --lc: #dc2626; }
+/* v0.5.2: neutral state — "N scanned, none risky" / "no links" /
+ * "not scanned" — slate grey so it never reads as a warning */
+.links-chip.clean { --lc: #64748b; }
+
+/* ---------- reasons ---------- */
+h2 {
+  font-size: 10.5px;
+  margin: 0 0 6px;
+  color: var(--mut);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+}
+
+#d { list-style: none; margin: 0; padding: 0; }
+#d li {
+  position: relative;
+  padding: 7px 0 7px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #33405c;
+}
+#d li:first-child { border-top: 0; }
+#d li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 14px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c);
+  opacity: .55;
+}
+#d li i {
+  float: right;
+  color: var(--mut);
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 600;
+  margin-left: 8px;
+  margin-top: 1px;
+  background: rgba(255, 255, 255, .65);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+#d li b { color: var(--ink); }
+#d li.ok { color: #0e8a4d; font-weight: 600; }
+#d li.ok::before { background: #0e8a4d; opacity: 1; }
+
+/* ---------- actions ---------- */
+.actions { display: grid; gap: 8px; margin: 12px 0 10px; }
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  padding: 11px 10px;
+  border-radius: 13px;
+  border: 1px solid var(--glass-brd);
+  background: var(--glass);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 4px 14px rgba(38, 48, 90, .10), inset 0 1px 0 rgba(255, 255, 255, .9);
+  transition: background .15s, transform .05s;
+}
+.btn:hover {
+  background: linear-gradient(155deg, rgba(255, 255, 255, .84), rgba(255, 255, 255, .62));
+}
+.btn:active { transform: translateY(1px); }
+
+/* primary = ink glass — strong hierarchy against the frosted panels */
+.btn.primary {
+  background: linear-gradient(160deg, rgba(31, 41, 70, .97), rgba(22, 30, 54, .97));
+  color: #fff;
+  border-color: rgba(255, 255, 255, .28);
+  box-shadow: 0 10px 24px rgba(23, 32, 58, .35), inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+.btn.primary:hover {
+  background: linear-gradient(160deg, rgba(39, 50, 84, .97), rgba(28, 37, 64, .97));
+}
+
+/* ---------- footer ---------- */
+footer { display: flex; gap: 8px; justify-content: center; padding-top: 2px; }
+.pill {
+  font-size: 11px;
+  color: var(--mut);
+  background: rgba(255, 255, 255, .55);
+  border: 1px solid var(--glass-brd);
+  border-radius: 999px;
+  padding: 5px 11px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 2px 8px rgba(38, 48, 90, .07);
+}
+.pill b { color: var(--ink); }

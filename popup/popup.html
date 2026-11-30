@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhishGuard</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2 20 5v6c0 5-3.4 8.9-8 11-4.6-2.1-8-6-8-11V5l8-3z"
+              fill="rgba(255,255,255,.78)" stroke="rgba(27,36,64,.55)" stroke-width="1.2"/>
+        <path d="M8.2 12.1l2.6 2.7 5-5.4" fill="none" stroke="#334155" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="names">
+        <h1>PhishGuard</h1>
+        <p class="tag">Safe browsing for India</p>
+      </div>
+    </div>
+    <button id="lang" title="भाषा बदलें / Change language">हिंदी</button>
+  </header>
+
+  <main id="out">
+    <div id="demoChip">Demo data — load the extension to see live results</div>
+
+    <section class="card">
+      <div class="hero-split">
+        <div class="gauge-side">
+          <div class="gauge-wrap">
+            <svg class="gauge" viewBox="0 0 120 66">
+              <path class="track" d="M10 58 A50 50 0 0 1 110 58" pathLength="100"></path>
+              <path class="fill" id="gfill" d="M10 58 A50 50 0 0 1 110 58" pathLength="100"></path>
+            </svg>
+            <div class="score-wrap"><span id="score">—</span><span class="of">/100</span></div>
+          </div>
+        </div>
+        <div class="info-side">
+          <div class="chip na" id="verdict">…</div>
+          <p class="site"><b id="hostline"></b><span id="urlline"></span></p>
+          <p class="age" id="age"></p>
+        </div>
+      </div>
+      <p class="links-chip" id="linksChip" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2 id="whyTitle">Why this score?</h2>
+      <ul id="d"></ul>
+    </section>
+
+    <section class="actions">
+      <button id="cp" class="btn primary"></button>
+      <div class="btn-row">
+        <button id="pt" class="btn"></button>
+        <button id="ce" class="btn"></button>
+      </div>
+    </section>
+
+    <footer>
+      <span class="pill">Cyber Helpline <b>1930</b></span>
+      <span class="pill">cybercrime.gov.in</span>
+      <span class="pill" id="ver"></span>
+    </footer>
+  </main>
+
+  <script src="../rules.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

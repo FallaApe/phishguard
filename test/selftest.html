@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PhishGuard — self test</title>
+<style>
+  body{font-family:system-ui,'Segoe UI',Roboto,'Noto Sans','Noto Sans Devanagari',sans-serif;
+       color:#1b2440;margin:0;padding:48px 22px;
+       background:
+         radial-gradient(700px 500px at 85% -10%, rgba(148,163,184,.30), transparent 66%),
+         radial-gradient(600px 500px at -10% 40%, rgba(203,213,225,.38), transparent 66%),
+         linear-gradient(168deg,#f4f5f8 0%,#e8eaef 60%,#eef0f3 100%);
+       min-height:100vh}
+  .wrap{max-width:680px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:#5d6a85;margin:0 0 22px;font-size:14px}
+  .row{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;margin:0 0 12px;
+       border-radius:16px;border:1px solid rgba(255,255,255,.9);
+       background:rgba(255,255,255,.6);backdrop-filter:blur(14px) saturate(160%);
+       box-shadow:0 8px 24px rgba(38,48,90,.10)}
+  .dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%;margin-top:4px;background:#94a3b8}
+  .row.ok  .dot{background:#0e8a4d}
+  .row.bad .dot{background:#dc2626}
+  .row.wait .dot{background:#d97706}
+  .row b{display:block;font-size:15px;margin-bottom:3px}
+  .row.bad b{color:#b91c1c}
+  .row.ok b{color:#0e8a4d}
+  .row p{margin:0;font-size:13.5px;color:#33405c;line-height:1.55}
+  .row p code, .sub code{background:rgba(27,36,64,.08);padding:1px 6px;border-radius:6px;
+       font-size:12.5px;word-break:break-all}
+  .row p b{display:inline;font-size:13.5px;margin:0;color:#1b2440}
+  h2{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:#5d6a85;margin:26px 0 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>PhishGuard self test</h1>
+  <p class="sub">Open this page and read the four lights top to bottom. Full URL:
+     <code id="urlbox"></code></p>
+
+  <h2>1 · Connection</h2>
+  <div class="row wait" id="r-proto"><div class="dot"></div>
+    <div><b>Checking how this page was opened…</b>
+    <p id="r-proto-p"></p></div>
+  </div>
+
+  <h2>2 · Extension</h2>
+  <div class="row wait" id="r-cs"><div class="dot"></div>
+    <div><b>Looking for the PhishGuard content script…</b>
+    <p id="r-cs-p">It registers itself on every http/https page. Keep this tab open —
+       this light turns green within a second of the extension being active.</p></div>
+  </div>
+
+  <h2>3 · Detection brain</h2>
+  <div class="row wait" id="r-rules"><div class="dot"></div>
+    <div><b>Testing rules.js on this page's own address…</b>
+    <p id="r-rules-p"></p></div>
+  </div>
+
+  <h2>4 · Popup check (you do this part)</h2>
+  <div class="row" id="r-popup"><div class="dot"></div>
+    <div><b>Click the PhishGuard toolbar icon while THIS tab is the active one.</b>
+    <p>The popup always reads the tab you were on when you clicked. Expected here:
+       score <b>0</b>, verdict <b>Looks safe</b>, badge empty. If it says
+       <i>Nothing to scan here</i>, the popup was opened on the wrong tab (for
+       example on chrome://extensions) — click this tab first, then the icon.
+       Press F12 on this page: the console must print
+       <code>[PhishGuard] content script works. Score: …</code></p></div>
+  </div>
+</div>
+
+<script src="../rules.js"></script>
+<script>
+  document.getElementById('urlbox').textContent = location.href;
+
+  function set(id, state, title, html) {
+    const r = document.getElementById(id);
+    r.className = 'row ' + state;
+    r.querySelector('b').textContent = title;
+    const p = r.querySelector('p');
+    if (html != null) p.innerHTML = html;
+  }
+
+  /* 1 · protocol */
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    set('r-proto', 'ok', 'Served over HTTP — the extension can see this page',
+        'Content scripts only run on <code>http://</code> and <code>https://</code> pages. ' +
+        'Never open test pages by double-clicking the file (that is <code>file://</code>).');
+  } else {
+    set('r-proto', 'bad', 'Opened from disk (file://) — the extension CANNOT read this page',
+        'Chrome blocks content scripts on <code>file://</code> by design. Fix: open a terminal ' +
+        'in the surakshit folder and run <code>python -m http.server 8000</code> (Windows: ' +
+        '<code>py -m http.server 8000</code>), then open ' +
+        '<code>http://localhost:8000/test/selftest.html</code>');
+  }
+
+  /* 2 · content script — poll, it registers at document_idle */
+  let tries = 0;
+  (function checkCS() {
+    if (document.documentElement.hasAttribute('data-surakshit')) {
+      set('r-cs', 'ok', 'Content script detected — the extension is active on this tab',
+          'If the popup still shows nothing, the popup was opened on a different tab. ' +
+          'Select this tab, then click the PhishGuard icon.');
+      return;
+    }
+    if (tries++ < 12) { setTimeout(checkCS, 500); return; }
+    set('r-cs', 'bad', 'Content script NOT detected — the extension is not loaded (or is stale)',
+        'Fix in <code>chrome://extensions</code>: turn on <b>Developer mode</b> (top right) → ' +
+        '<b>Load unpacked</b> → select the surakshit folder. If it is already listed, click the ' +
+        '<b>reload arrow</b> on its card, then refresh this page (F5). Also check the ' +
+        '<b>Errors</b> button on that card — a red error there means a broken build.');
+  })();
+
+  /* 3 · rules on its own URL */
+  try {
+    const r = SurakshitRules.analyze(location.href, {});
+    set('r-rules', 'ok',
+        'rules.js works — this page scores ' + r.score + '/100 (' + r.level + ')',
+        'That is correct: this is a boring localhost page, so 0 / safe is the right verdict. ' +
+        'The brain that just scored this page also powers the popup, the banner and the link scanner.');
+  } catch (e) {
+    set('r-rules', 'bad', 'rules.js did not load', String(e));
+  }
+</script>
+</body>
+</html>

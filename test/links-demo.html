@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PhishGuard — link scanner demo page</title>
+<style>
+  body{font-family:system-ui,'Segoe UI',Arial,sans-serif;background:#f6f7f9;margin:0;padding:28px;color:#222}
+  .note{background:#000;color:#ff0;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:22px}
+  h1{font-size:20px}
+  li{margin:10px 0;font-size:15px}
+  code{background:#e8eaed;padding:2px 6px;border-radius:4px;font-size:13px}
+  table{border-collapse:collapse;margin-top:18px}
+  td,th{border:1px solid #ccc;padding:6px 12px;font-size:13px}
+  .sbi{color:#0b3d91;font-weight:700}
+</style>
+</head>
+<body>
+<div class="note">NOTE — PHISHGUARD TEST PAGE — every link here is a FAKE or DEMO target. Nothing real. सिर्फ टेस्टिंग के लिए।</div>
+
+<h1>Link scanner demo — what should happen</h1>
+<p>Load the extension, serve this folder (<code>python -m http.server 8000</code>) and open
+<code>http://localhost:8000/test/links-demo.html</code>. Risky links get a colored outline;
+hover shows why; clicking a <b>score ≥ 50</b> link shows a glass confirm popup — caution
+links (25–49) only get the outline + tooltip and open normally.</p>
+
+<ul>
+  <li><a class="sbi" href="https://sbi-kyc.xyz/login">www.sbi.co.in — login here</a><br>
+      <small>Text says SBI, goes to sbi-kyc.xyz → <b>danger</b>, red outline, click popup</small></li>
+  <li><a href="https://evil-cdn.xyz/SBI_Rewards.apk">SBI Rewards app</a><br>
+      <small>APK download outside Play Store → <b>danger</b></small></li>
+  <li><a href="https://pmkisan-xyz.top/receipt.pdf">Download PM Kisan receipt</a><br>
+      <small>Fake scheme PDF → <b>danger</b></small></li>
+  <li><a href="https://bit.ly/3abc">Offer details</a><br>
+      <small>Shortener, destination hidden → <b>caution</b>, dashed outline, <b>no popup</b></small></li>
+  <li><a href="https://tinyurl.com/xyz123">www.hdfcbank.com</a><br>
+      <small>Text names HDFC Bank, href is a shortener → <b>danger</b>, click popup</small></li>
+  <li><a href="https://bit.ly/aaa111">Claim your SBI cashback</a> /
+      <a href="https://bit.ly/bbb222">SBI KYC update here</a><br>
+      <small><b>Exact-URL test pair (v0.3.1):</b> click the first, choose “Continue anyway”,
+      then click the second — it must <b>warn again</b> (one approved bit.ly link must not
+      clear every bit.ly link)</small></li>
+  <li><a href="https://wa.me/919876543210">Chat with us</a><br>
+      <small>WhatsApp hand-off → <b>caution</b>, warn but never block</small></li>
+  <li><a href="upi://pay?pa=fraud@ybl&amp;pn=Fake%20Store&amp;cu=INR">Pay now</a><br>
+      <small>UPI collect link → <b>suspicious</b>, click popup</small></li>
+  <li><a href="https://www.flipkart.com/offers">Shop on www.flipkart.com</a><br>
+      <small>Real destination → <b>no warning</b></small></li>
+  <li><a href="https://www.thehindu.com/business/markets/sbi-rates">SBI hikes lending rates by 25 bps</a><br>
+      <small>News headline just mentioning SBI → <b>no warning</b> (v0.3.1 FP fix)</small></li>
+  <li><a href="links-demo.html#same">Next page</a><br>
+      <small>Same-host navigation → <b>no warning</b></small></li>
+</ul>
+
+<table>
+  <tr><th>Outline color</th><th>Meaning</th><th>Click behavior</th></tr>
+  <tr><td><span style="color:#f9ab00">▬▬</span> amber dashed</td><td>caution (25–49)</td><td>tooltip only — opens normally</td></tr>
+  <tr><td><span style="color:#e8710a">▬▬</span> orange</td><td>suspicious (50–74)</td><td>confirm popup</td></tr>
+  <tr><td><span style="color:#d93025">▬▬</span> red</td><td>danger (75–100)</td><td>confirm popup</td></tr>
+</table>
+
+<!-- Loads the engine + scanner when the page is served over http://
+     (without the extension installed this still works — chrome.* calls
+     degrade gracefully, exactly what this page tests). -->
+<script src="../rules.js"></script>
+<script src="../content.js"></script>
+</body>
+</html>
